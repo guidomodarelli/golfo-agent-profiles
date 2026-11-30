@@ -15,7 +15,8 @@ A review finding fixed once can come back in the next change. Every new kind of 
   - Except: a finding closed without changes (an unrealistic edge case, a pre-existing defect left out of scope, a non-blocking nit) gets no check.
 
 <!-- rule id=review-feedback-promotion/cheapest-check-that-fails -->
-- Choose the cheapest check that fails on the error, in this order: a lint rule, a regression test at the layer where the error shows (unit, integration or end-to-end), a pre-push or CI check.
+- Choose the check by the kind of error, as `findings-become-checks.md#prefer-empirical-check` asks.
+  - In code, the regression test goes at the layer where the error shows: unit, integration or end-to-end.
   - An error that crosses components (an interface, state passed between layers, a resource lifetime, the real environment) needs an integration or end-to-end check: a unit test with mocks cannot see it.
   - When the error depends on the shape of the input and the project already uses a property-based testing library, a property over generated inputs covers the whole kind of error; check that the generated cases are not mostly trivial (empty or one-element inputs).
   - When you add or change a lint rule, follow `lint-gate.md`.

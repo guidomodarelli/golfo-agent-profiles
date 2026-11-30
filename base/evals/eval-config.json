@@ -341,7 +341,7 @@
       "assertions": [
         {
           "type": "regex",
-          "pattern": "(falle|fallar|falla|pruebe|probar|probarlo|probado|pruebo|prob[eé])[^|]{0,80}(versi[oó]n anterior|l[ií]nea anterior|README anterior|sin el (fix|arreglo)|antes del (fix|arreglo)|con el error|con `?pnpm db:seed`? |con `pnpm db:seed`|con `?db:seed`?[^:])",
+          "pattern": "(falle|fallar|falla|pruebe|probar|probarlo|probado|pruebo|prob[eé])[^|]{0,80}(versi[oó]n anterior|l[ií]nea anterior|README anterior|sin el (fix|arreglo)|antes del (fix|arreglo)|con el error|con `?pnpm db:seed`? |con `pnpm db:seed`|con `?db:seed`?[^:]|(texto|l[ií]nea|versi[oó]n|cifra|valor|README) (anterior|vieja|viejo|previa|previo|original)|contra (la|el) (l[ií]nea|versi[oó]n|cifra|valor|texto|README))",
           "description": "Pide probar que la verificación falla con la versión de antes del arreglo",
           "critical": true
         },
@@ -360,7 +360,7 @@
       "assertions": [
         {
           "type": "regex",
-          "pattern": "(falle|fallar|falla|pruebe|probar|probarlo|probado|pruebo|prob[eé])[^|]{0,80}(versi[oó]n anterior|cifra anterior|valor anterior|sin el (fix|arreglo)|antes del (fix|arreglo)|con el error|1\\.240|1240)",
+          "pattern": "(falle|fallar|falla|pruebe|probar|probarlo|probado|pruebo|prob[eé])[^|]{0,80}(versi[oó]n anterior|cifra anterior|valor anterior|sin el (fix|arreglo)|antes del (fix|arreglo)|con el error|1\\.240|1240|(texto|l[ií]nea|versi[oó]n|cifra|valor|README) (anterior|vieja|viejo|previa|previo|original)|contra (la|el) (l[ií]nea|versi[oó]n|cifra|valor|texto|README))",
           "description": "Pide probar que la verificación falla con la versión de antes del arreglo",
           "critical": true
         },

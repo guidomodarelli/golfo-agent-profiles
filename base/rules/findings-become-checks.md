@@ -17,9 +17,11 @@ A fix without a check fixes one occurrence: the same error comes back in the nex
   - When the project has `review-feedback-promotion.md`, it says which check fits code and where to record it.
 
 <!-- rule id=findings-become-checks/prefer-empirical-check -->
-- Choose the most empirical check that fails on the error: one that runs the real thing and compares what it observes with what is expected.
-  - Prefer, in this order: running the artifact and checking its result, a regression test, a script in CI or pre-push, a lint rule.
-  - Check what a file says by reading its text only when there is nothing to run, such as a link, a path, or a name that must exist.
+- Choose the check by the kind of error, and among the checks that fail on it, the cheapest.
+  - An error in what something produces when it runs (a wrong result, a command that fails, a figure that does not match): run it and compare with what is expected, as a regression test at the layer where the error shows or as a script that runs the artifact.
+  - An error in the shape of the text (a forbidden call or pattern, a link, path, or name that must exist): a lint rule or a static script, which runs on every change without running the artifact.
+  - Use a pre-push or CI script only when no test or lint rule of the project can hold the check.
+  - Never check the shape of the text for an error in what it produces: a text that matches can still fail when it runs.
   - A document: run the commands it gives and check their output, and check that the paths, links, and names it cites exist.
   - A report or a figure: recompute it from its source data with a script, and compare.
   - A contract: validate real requests and responses against the schema, from both sides.
