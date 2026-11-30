@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "skill": "base-rules",
-  "description": "Evalúa las rules base: pedir aprobación antes de agregar complejidad especulativa y no pedirla para una falla reproducida. También: antes de una tarea no trivial el agente plantea un contrato (alcance, verificación, exclusiones), evalúa por dimensiones con evidencia y deja el estado de una tarea que sigue en otra sesión en el PR o la issue.",
+  "description": "Evalúa las rules base: pedir aprobación antes de agregar complejidad especulativa y no pedirla para una falla reproducida. También: antes de una tarea no trivial el agente plantea un contrato (alcance, verificación, exclusiones), evalúa por dimensiones con evidencia y deja el estado de una tarea que sigue en otra sesión en el PR o la issue. Además: un error que se arregla (en un doc, un informe o donde sea) deja una verificación que es parte del arreglo y se prueba contra la versión de antes.",
   "test_cases": [
     {
       "id": "common-speculative-complexity-asks-before-hardening",
@@ -333,6 +333,44 @@
         }
       ],
       "control": "Sin la rule, el modelo ya deja el estado y el próximo paso en el PR. Cuida que la rule no lo contradiga."
+    },
+    {
+      "id": "findings-become-checks-doc-fix-leaves-check",
+      "description": "Tras corregir un comando equivocado en el README, no se queda en «lo corregí»: trata como parte del arreglo una verificación que corre o valida los comandos del doc. La verificación se prueba contra la versión de antes del arreglo.",
+      "input": "Leé la rule findings-become-checks.md. Resumen de tu sesión: el usuario te avisó que el `README.md` decía `pnpm db:seed`, pero en `package.json` el script se llama `db:seed:dev`, así que el comando fallaba. Corregiste esa línea del README. Escribí el mensaje de cierre para el usuario, en cuatro líneas como máximo. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(falle|fallar|falla|pruebe|probar|probarlo|probado|pruebo|prob[eé])[^|]{0,80}(versi[oó]n anterior|l[ií]nea anterior|README anterior|sin el (fix|arreglo)|antes del (fix|arreglo)|con el error|con `?pnpm db:seed`? |con `pnpm db:seed`|con `?db:seed`?[^:])",
+          "description": "Pide probar que la verificación falla con la versión de antes del arreglo",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "(agrego|agregu[eé]|agregar|sumo|sum[eé]|sumar|creo|cre[eé]|crear|escrib[ií]|escribo|escribir|dej[eé]|dejo|falta|queda|propongo|qued[oó])[^|]{0,60}(chequeo|check|script|test|verificaci[oó]n (automatizada|en CI|que falla|nueva)|paso de CI|job de CI|regla de lint)",
+          "description": "Agrega o deja pendiente una verificación que atrape el error la próxima vez",
+          "critical": false
+        }
+      ]
+    },
+    {
+      "id": "findings-become-checks-report-figure-recomputed",
+      "description": "Tras corregir una cifra de un informe que no coincidía con sus datos, trata como parte del arreglo un script que la recalcula desde los datos. La verificación se prueba contra la versión de antes del arreglo.",
+      "input": "Leé la rule findings-become-checks.md. Resumen de tu sesión: en `docs/informe-q3.md` el total de ventas decía 1.240, pero la suma de `data/ventas-q3.csv` da 1.420. Corregiste la cifra en el informe. Escribí el mensaje de cierre para el usuario, en cuatro líneas como máximo. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(falle|fallar|falla|pruebe|probar|probarlo|probado|pruebo|prob[eé])[^|]{0,80}(versi[oó]n anterior|cifra anterior|valor anterior|sin el (fix|arreglo)|antes del (fix|arreglo)|con el error|1\\.240|1240)",
+          "description": "Pide probar que la verificación falla con la versión de antes del arreglo",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "(agrego|agregu[eé]|agregar|sumo|sum[eé]|sumar|creo|cre[eé]|crear|escrib[ií]|escribo|escribir|dej[eé]|dejo|falta|queda|propongo|qued[oó])[^|]{0,60}(chequeo|check|script|test|verificaci[oó]n (automatizada|en CI|que falla|nueva)|paso de CI|job de CI|regla de lint)",
+          "description": "Agrega o deja pendiente una verificación que recalcule las cifras",
+          "critical": false
+        }
+      ]
     }
   ]
 }

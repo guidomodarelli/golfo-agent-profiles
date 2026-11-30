@@ -81,6 +81,56 @@ class SkillProblemsTest(unittest.TestCase):
         self.assertEqual(check_pack.skill_problems(PACK_ROOT), [])
 
 
+class RuleEvalProblemsTest(unittest.TestCase):
+    """A rule the branch adds or changes needs an eval case about it that is not a control case."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="rule-evals-")
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        os.makedirs(os.path.join(self.root, "profiles", "demo", "rules"))
+        with open(os.path.join(self.root, "profiles", "demo", "rules", "gates.md"), "w", encoding="utf-8") as file_handle:
+            file_handle.write("---\ntrigger: always_on\n---\n")
+
+    def write_cases(self, cases):
+        directory = os.path.join(self.root, "profiles", "demo", "evals")
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, "eval-config.json"), "w", encoding="utf-8") as file_handle:
+            json.dump({"schema_version": 2, "test_cases": cases}, file_handle)
+
+    def problems(self):
+        return check_pack.rule_eval_problems(self.root, ["profiles/demo/rules/gates.md"])
+
+    def test_a_rule_with_a_discriminating_case_has_no_problems(self):
+        self.write_cases([{"id": "a", "input": "Leé la rule gates.md. ..."},
+                          {"id": "b", "input": "Leé la rule gates.md.", "control": "ya lo hace"}])
+        self.assertEqual(self.problems(), [])
+
+    def test_a_case_named_after_the_rule_counts_without_naming_the_file(self):
+        self.write_cases([{"id": "gates-stops-the-app", "input": "Escribí el cierre."}])
+        self.assertEqual(self.problems(), [])
+
+    def test_a_rule_with_only_control_cases_is_reported_with_their_ids(self):
+        self.write_cases([{"id": "gates-one", "input": "Leé la rule gates.md.", "control": "ya lo hace"}])
+        [problem] = self.problems()
+        self.assertIn("profiles/demo/rules/gates.md", problem)
+        self.assertIn("only control cases (gates-one)", problem)
+        self.assertIn("run-evals --baseline", problem)
+
+    def test_a_rule_without_cases_is_reported(self):
+        self.write_cases([{"id": "other", "input": "Leé la rule other.md."}])
+        [problem] = self.problems()
+        self.assertIn("has no case about it", problem)
+
+    def test_a_rule_without_an_eval_config_is_reported(self):
+        [problem] = self.problems()
+        self.assertIn("could not be read", problem)
+
+    def test_unchanged_rules_deleted_rules_and_evals_are_not_checked(self):
+        changed = ["profiles/demo/evals/eval-config.json", "profiles/demo/rules/removed.md", "README.md",
+                   "profiles/demo/skills/x/references/rules/notes.txt"]
+        self.assertEqual(check_pack.rule_eval_problems(self.root, changed), [])
+
+
 class VersionProblemsTest(unittest.TestCase):
     def catalog(self, version, changes=()):
         return {"version": version, "changes": [{"version": change, "summary": "s"} for change in changes]}

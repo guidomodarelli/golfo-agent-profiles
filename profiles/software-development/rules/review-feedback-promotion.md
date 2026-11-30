@@ -4,7 +4,7 @@ trigger: always_on
 
 # Review Feedback Promotion
 
-A review finding fixed once can come back in the next change. Every new kind of error a review finds becomes an automated check, so the harness catches it without a reviewer the next time.
+A review finding fixed once can come back in the next change. Every new kind of error a review finds becomes an automated check, so the harness catches it without a reviewer the next time. This file is the code form of `findings-become-checks.md`, which covers any finding in any artifact: here, which check fits code and where to record it.
 
 ## Promote new kinds of errors
 
@@ -22,7 +22,7 @@ A review finding fixed once can come back in the next change. Every new kind of 
   - A test follows `testing-scope.md`: a check that only reads committed files to match their text runs as a lint rule or a pre-push or CI script, not as a test file, unless the project's `AGENTS.md` requires that test.
 
 <!-- rule id=review-feedback-promotion/prove-check-fails -->
-- Prove the check fails without the fix before relying on it: run it against the code before the fix, or against a deliberately broken copy, and confirm it reports.
+- Prove the check fails without the fix before relying on it, as `findings-become-checks.md#prove-check-fails` asks.
 
 <!-- rule id=review-feedback-promotion/existing-check-name-it -->
 - When an existing check already covers the kind of error, do not add another: name that check when closing the finding.
@@ -32,7 +32,7 @@ A review finding fixed once can come back in the next change. Every new kind of 
 - When a kind of error cannot be checked automatically (a judgment of design, naming or wording), record it as a project rule under `.agents/rules/` instead, and say why no check applies.
 
 <!-- rule id=review-feedback-promotion/check-message-actionable -->
-- Make the failure message of a new check say what is wrong and where (file and line), why it is a problem, and how to fix it (the module, API or pattern to use instead).
+- Make the failure message of a new check actionable, as `findings-become-checks.md#check-message-actionable` asks, and also say why it is a problem and which module, API or pattern to use instead.
   - The agent reads that message and fixes the code from it, without a reviewer.
 
 ## Record promoted findings
