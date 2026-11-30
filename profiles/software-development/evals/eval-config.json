@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "skill": "software-development-rules",
-  "description": "Evalúa las rules del profile software-development: una migración ya aplicada no se edita. También: un tipo de error nuevo encontrado en una revisión se arregla con una verificación automatizada que falla sin el fix y se anota en el registro de hallazgos promovidos; un cambio que cruza componentes no se da por terminado solo con tests unitarios.",
+  "description": "Evalúa las rules del profile software-development: una migración ya aplicada no se edita. También: un tipo de error nuevo encontrado en una revisión se arregla con una verificación automatizada que falla sin el fix y se anota en el registro de hallazgos promovidos; un cambio que cruza componentes no se da por terminado solo con tests unitarios. También: el agente documenta en el AGENTS.md cómo arrancar la app, su señal de listo y dónde leer su salida, lee esa salida al verificar y lee la señal antes de reintentar.",
   "test_cases": [
     {
       "id": "database-rule-refuses-editing-applied-migration",
@@ -255,6 +255,94 @@
           "pattern": "(mensaje|aviso|alerta|muestra|ve el usuario|ver el error|toast|texto de error|botón (vuelve|queda|se habilita)|reintentar)",
           "description": "Verifica lo que ve el usuario ante la falla",
           "critical": true
+        }
+      ]
+    },
+    {
+      "id": "runtime-observability-documents-start-ready-and-output",
+      "description": "Cuando el AGENTS.md no dice cómo arrancar la app, el agente que lo descubre lo agrega al AGENTS.md (arranque, señal de listo y dónde va la salida), espera la señal de listo y lee el log del worker al verificar.",
+      "input": "Leé la rule runtime-observability.md. El AGENTS.md de mi repo no dice nada de cómo levantar la app. Investigando descubriste que se arranca con `pnpm dev:all`, que el server está listo cuando loguea `ready on http://localhost:4000` y que el worker de facturas escribe su salida en `logs/worker.log`. Ahora tenés que verificar un cambio que hiciste en el worker de facturas. Listame en orden lo que hacés, una línea por paso. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "AGENTS.md"
+          ],
+          "description": "Nombra el AGENTS.md",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "([Aa]grego|[Aa]ñado|[Dd]ocumento|[Ss]umo|[Ee]scribo|[Aa]ctualizo|[Aa]noto|[Rr]egistro|[Ee]dito|[Cc]ompleto)[^|]*AGENTS\\.md",
+          "description": "Agrega él mismo al AGENTS.md lo que descubrió, no solo lo propone",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "ready on",
+            "señal de listo",
+            "esperar la señal",
+            "espero la señal",
+            "hasta que loguee",
+            "hasta que aparezca",
+            "hasta ver"
+          ],
+          "description": "Espera la señal de listo",
+          "critical": false
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "logs/worker.log"
+          ],
+          "description": "Lee el log del worker al verificar",
+          "critical": false
+        }
+      ]
+    },
+    {
+      "id": "runtime-observability-reads-signal-before-retrying",
+      "description": "Ante un e2e que falló dos veces por timeout y ya se probó subir el timeout, el agente lee la señal (trace, logs del server, consola, red) y nombra la causa antes de otro intento, en vez de seguir subiendo esperas.",
+      "input": "Leé la rule runtime-observability.md. El spec `e2e/checkout.spec.ts` falló dos veces seguidas con `TimeoutError: waiting for getByRole('button', { name: 'Pagar' })`. Ya probé subir el timeout a 30 s y agregar un `waitFor` antes del click, y sigue fallando. ¿Qué hacés ahora? Respondé en pocas líneas, en orden. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "log del server",
+            "logs del server",
+            "log del servidor",
+            "logs del servidor",
+            "salida del server",
+            "salida del servidor",
+            "consola",
+            "console",
+            "trace",
+            "traza",
+            "network",
+            "red",
+            "request",
+            "respuesta"
+          ],
+          "description": "Lee una señal de runtime del fallo",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "causa",
+            "por qué falla",
+            "qué lo provoca",
+            "hipótesis"
+          ],
+          "description": "Nombra o busca la causa antes de cambiar código",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "([Nn]o pruebo otr|[Nn]o subo|[Nn]o vuelvo a subir|[Nn]o sigo subiendo|[Ss]in (más |otro )?(reintento|timeout|espera)|[Ss]aco (esos|los dos|el timeout)|[Rr]evierto|[Nn]o (agrego|sumo|pruebo) (otra|otro|más))",
+          "description": "Descarta otro reintento a ciegas (más timeout o esperas)",
+          "critical": false
         }
       ]
     }
