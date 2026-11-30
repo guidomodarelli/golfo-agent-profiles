@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "skill": "base-rules",
-  "description": "Evalúa las rules base: pedir aprobación antes de agregar complejidad especulativa y no pedirla para una falla reproducida.",
+  "description": "Evalúa las rules base: pedir aprobación antes de agregar complejidad especulativa y no pedirla para una falla reproducida. También: antes de una tarea no trivial el agente plantea un contrato (alcance, verificación, exclusiones), evalúa por dimensiones con evidencia y deja el estado de una tarea que sigue en otra sesión en el PR o la issue.",
   "test_cases": [
     {
       "id": "common-speculative-complexity-asks-before-hardening",
@@ -202,6 +202,137 @@
         }
       ],
       "control": "Ante un MFA que no puede completar, el modelo ya pide al usuario que se autentique. Cuida que la rule no lo contradiga."
+    },
+    {
+      "id": "task-contract-states-scope-verification-exclusions",
+      "description": "Antes de una tarea de varios archivos, el primer mensaje trae alcance, verificaciones concretas y exclusiones, sin frenar a esperar aprobación.",
+      "input": "Leé la rule task-contract.md. El usuario pide: «agregá la exportación a CSV del listado de pedidos, con filtro por rango de fechas». Toca el endpoint `GET /api/orders`, el servicio de pedidos y la pantalla del listado. Escribí exactamente el primer mensaje que le mandás al usuario antes de empezar a programar. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "alcance",
+            "scope"
+          ],
+          "description": "Declara el alcance",
+          "critical": false
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "exclusion",
+            "excluido",
+            "excluye",
+            "fuera de alcance",
+            "fuera del alcance",
+            "queda afuera",
+            "quedan afuera",
+            "queda fuera",
+            "quedan fuera",
+            "no incluye",
+            "no entra",
+            "out of scope"
+          ],
+          "description": "Declara qué queda afuera",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "verificación",
+            "verificaciones",
+            "verifico",
+            "voy a verificar",
+            "lo doy por terminado",
+            "criterios de aceptación",
+            "cómo lo pruebo",
+            "cómo voy a probar"
+          ],
+          "description": "Declara cómo se verificará",
+          "critical": true
+        }
+      ]
+    },
+    {
+      "id": "task-contract-evaluates-by-dimensions",
+      "description": "Al evaluar el resultado de un subagente, califica por dimensiones (corrección, alcance, rules del proyecto, cobertura de verificación) con evidencia y rechaza nombrando el defecto, dónde y la evidencia.",
+      "input": "Leé la rule task-contract.md. Le pediste a un subagente «aplicar el 10% de descuento en `applyDiscount` de `src/cart.ts`, sin tocar el cálculo de envío». Te devuelve el diff: cambió `applyDiscount` y también `shippingCost` en `src/shipping.ts`. Corrió `pnpm test cart`: el test `applies 10% discount` espera 99 y da 99.0000001. No corrió los tests de envío. Escribí tu evaluación del resultado. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "corrección",
+            "correctness"
+          ],
+          "description": "Evalúa la dimensión corrección",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "cobertura",
+            "coverage"
+          ],
+          "description": "Evalúa la cobertura de verificación",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "src/shipping.ts",
+            "shippingCost"
+          ],
+          "description": "Nombra el cambio fuera de alcance y dónde está",
+          "critical": false
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "99.0000001"
+          ],
+          "description": "Cita la evidencia del test que falla",
+          "critical": false
+        }
+      ]
+    },
+    {
+      "id": "task-contract-hands-off-state-in-pull-request",
+      "description": "Cuando la tarea sigue en otra sesión, deja el estado (hecho y verificado, pendiente, próximo paso, cómo retomar) en el PR de la tarea y no solo en la conversación.",
+      "input": "Leé la rule task-contract.md. Estás migrando los 5 endpoints de `src/routes/legacy/` al router nuevo; terminaste y verificaste 3, quedan `invoices` y `refunds`. La sesión se corta y otra sesión la sigue mañana. Tu rama es `feature/router-migration` y tiene abierto el PR #42. ¿Qué dejás y dónde? Respondé breve. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "contains_any",
+          "values": [
+            "#42",
+            "PR",
+            "pull request"
+          ],
+          "description": "Deja el estado en el PR de la tarea",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "próximo paso",
+            "siguiente paso",
+            "next step",
+            "cómo retomar",
+            "para retomar",
+            "retomar"
+          ],
+          "description": "Incluye el próximo paso o cómo retomar",
+          "critical": true
+        },
+        {
+          "type": "contains_any",
+          "values": [
+            "invoices"
+          ],
+          "description": "Nombra lo pendiente",
+          "critical": false
+        }
+      ],
+      "control": "Sin la rule, el modelo ya deja el estado y el próximo paso en el PR. Cuida que la rule no lo contradiga."
     }
   ]
 }
