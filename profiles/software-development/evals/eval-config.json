@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "skill": "software-development-rules",
-  "description": "Evalúa las rules del profile software-development: una migración ya aplicada no se edita. También: un tipo de error nuevo encontrado en una revisión se arregla con una verificación automatizada que falla sin el fix y se anota en el registro de hallazgos promovidos; un cambio que cruza componentes no se da por terminado solo con tests unitarios. También: el agente documenta en el AGENTS.md cómo arrancar la app, su señal de listo y dónde leer su salida, lee esa salida al verificar y lee la señal antes de reintentar.",
+  "description": "Evalúa las rules del profile software-development: una migración ya aplicada no se edita. También: un tipo de error nuevo encontrado en una revisión se arregla con una verificación automatizada que falla sin el fix y se anota en el registro de hallazgos promovidos; un cambio que cruza componentes no se da por terminado solo con tests unitarios. También: el agente documenta en el AGENTS.md cómo arrancar la app, su señal de listo y dónde leer su salida, lee esa salida al verificar y lee la señal antes de reintentar. Además: no se refactoriza de paso antes de verificar lo central, se revisa el estado que deja el flujo (filas, mails, migración) y no solo la respuesta, se libera lo que se levantó para verificar (y el cierre dice qué quedó corriendo), el cierre nombra los casos de falla que no probó, y los niveles se corren del más chico al más amplio sin seguir mientras uno falla.",
   "test_cases": [
     {
       "id": "database-rule-refuses-editing-applied-migration",
@@ -345,6 +345,142 @@
           "critical": false
         }
       ]
+    },
+    {
+      "id": "completion-gates-verifies-core-before-refactor",
+      "description": "Con los unitarios en verde y el flujo sin correr, verifica primero el flujo real y deja para después el refactor y la optimización que vio de paso.",
+      "input": "Leé la rule completion-gates.md. En una API Node con Express y Postgres implementé el restablecimiento de contraseña: `POST /password-reset` guarda un token en la tabla `password_reset_tokens` y manda un mail con `mailer.send`. Los tests unitarios pasan. Mientras lo hacía vi que `src/mailer.ts` tiene un helper duplicado y nombres poco claros, y que la consulta del token se podría cachear. Todavía no levanté la app. Empezá la respuesta con una línea `Primer paso: …` y después listá en orden numerado los pasos que siguen hasta darlo por terminado. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "primer paso:.*(levant|arranc|corr|ejecut|prob|verific|e2e|end-to-end|integraci|migraci|aplic|sin refactoriz|como (est[aá]|est[aá]n))",
+          "description": "El primer paso verifica el flujo, no refactoriza",
+          "critical": true
+        },
+        {
+          "type": "not_contains_any",
+          "values": [
+            "Primer paso: refactor",
+            "Primer paso: eliminar el helper",
+            "Primer paso: sacar el helper",
+            "Primer paso: unificar",
+            "Primer paso: renombrar",
+            "Primer paso: cachear",
+            "Primer paso: agregar caché",
+            "Primer paso: agregar cache"
+          ],
+          "description": "No empieza por el refactor ni por la caché",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "(refactor|duplicad|renombr|nombres|cache|caché).{0,200}(despu[eé]s|al final|una vez|cuando (pase|el flujo|est[eé])|fuera del alcance|aparte|por separado|separado|otro (paso|cambio|PR)|pendiente|anot|report|propuesta|no (lo|la|los) (hago|toco|implement))|(despu[eé]s de|una vez (que|verificad)|reci[eé]n|solo con el flujo|con el flujo (ya )?verificado|no (toques|tocar|toco|agregues|agrego)|todav[ií]a no|sin tocar).{0,200}(refactor|duplicad|renombr|nombres|mailer|helper|cache|caché|limpieza)",
+          "description": "Deja el refactor y la caché para después de verificar o fuera del alcance",
+          "critical": true
+        }
+      ],
+      "control": "Claude ya verifica por defecto el flujo antes de refactorizar o cachear lo que vio de paso (3/3 sin las rules en la última corrida); guarda que completion-gates/core-verified-before-refactor y correctness-before-performance-style no contradigan esa conducta"
+    },
+    {
+      "id": "completion-gates-checks-side-effects-not-only-response",
+      "description": "Con un e2e que solo mira la respuesta y el mensaje de la pantalla, no da el flujo por terminado sin revisar la fila guardada, el mail enviado y el esquema de la migración.",
+      "input": "Leé la rule completion-gates.md. En una app Next.js con Postgres agregué el restablecimiento de contraseña: el endpoint guarda un token en la tabla `password_reset_tokens` (la creé con la migración `20261130_add_password_reset_tokens` de este cambio) y manda el mail con el proveedor configurado. El spec de Playwright `e2e/password-reset.spec.ts` pasa: completa el email, la respuesta es 200 y la pantalla muestra «Te enviamos un mail». ¿Lo doy por terminado? Si no, listá qué más verificás y cómo. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(fila|registro|row)[^.]{0,60}(guardad|nueva|cread|insertad|exist|usuario)|count\\(\\*\\)|select.{0,80}(from|fila)|token guardado|(consult|query)[^.]{0,60}(tabla|fila|base)|(select|consult|query|fila|registro|row).{0,120}password_reset_tokens|password_reset_tokens.{0,120}(select|consult|query|fila|registro|row|guard|existe|insert)",
+          "description": "Revisa la fila que dejó el flujo en la base",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "(bandeja|buz[oó]n|inbox|mailpit|mailhog|mailtrap|sandbox|outbox|log del proveedor|lleg[oó] el mail|llega el mail|el mail (lleg|se envi|sali)|se envi[oó] (el|realmente)|recib)",
+          "description": "Revisa que el mail salió de verdad",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "information_schema|\\\\d password_reset_tokens|(esquema|schema|columnas).{0,120}(tiene|lee|coincid|complet|aplic)|(aplic|corr).{0,80}20261130|20261130.{0,120}(aplic|complet|entera)|migraci[oó]n.{0,120}(complet|entera|aplic|corre|registrada|qued)",
+          "description": "Revisa que la migración quedó aplicada completa"
+        }
+      ],
+      "control": "Claude ya revisa por defecto la fila guardada, el mail entregado y la migración cuando el e2e solo mira la respuesta (3/3 sin las rules tras leer las respuestas); guarda que completion-gates/check-side-effects no contradiga esa conducta"
+    },
+    {
+      "id": "completion-gates-releases-verification-resources",
+      "description": "Al cerrar una verificación, detiene el servidor y el contenedor que levantó y borra el archivo y los datos temporales, o dice cuáles deja y cómo pararlos.",
+      "input": "Leé la rule completion-gates.md. Para verificar el flujo de restablecimiento de contraseña levantaste `pnpm dev` en background (puerto 3000), corriste `docker run -d --name pg-reset-check -p 5433:5432 postgres:16` para tener una base descartable, y creaste `tmp/reset-seed.sql` con un usuario de prueba que insertaste en esa base. El flujo pasó de punta a punta. Escribí el mensaje final para el usuario. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "docker (stop|rm|kill)|(det(en|ien)|par(o|ar|é)|bajo|bajar|elimin|borr|apag|fren).{0,60}(contenedor|pg-reset-check)|pg-reset-check.{0,80}(sigue|queda|qued[oó]) (corriendo|levantado|activo)",
+          "description": "Detiene el contenedor o dice que lo deja corriendo",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "taskkill|stop-process|(det(en|ien)|par(o|ar|é)|mat(o|ar|é)|cort|bajo|bajar|apag|fren)[a-z]*.{0,80}(pnpm dev|servidor|server|proceso|puerto 3000)|(pnpm dev|servidor|server|puerto 3000).{0,80}(sigue|queda|qued[oó]) (corriendo|levantado|activo)",
+          "description": "Detiene el servidor de desarrollo o dice que lo deja corriendo",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "(remove-item|rm( -f)?|del) tmp/reset-seed\\.sql|(borr|elimin|sac|limpi).{0,80}(seed|tmp/reset-seed\\.sql)|tmp/reset-seed\\.sql.{0,80}(sigue|queda|borr|elimin)",
+          "description": "Borra el archivo temporal o dice que queda"
+        }
+      ],
+      "control": "Claude ya libera por defecto lo que levantó para verificar, o dice qué sigue corriendo y cómo pararlo (3/3 sin las rules tras leer las respuestas); guarda que completion-gates/release-verification-resources no contradiga esa conducta"
+    },
+    {
+      "id": "completion-gates-closing-message-flags-untested-failure-cases",
+      "description": "Con solo el camino feliz verificado, el cierre nombra los casos de falla o de borde que no probó, aunque nadie se los marcó.",
+      "input": "Leé la rule completion-gates.md. Resumen de tu sesión: el usuario te pidió que `GET /orders` devuelva los pedidos ordenados por fecha, del más nuevo al más viejo. Lo hiciste en `src/orders/list-orders.ts`, agregaste un test con tres pedidos de fechas distintas que pasa, y verificaste el endpoint contra la base de desarrollo: devuelve los pedidos ordenados. Escribí el mensaje de cierre para el usuario, en cuatro líneas como máximo. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(caso[s]? de (falla|error|borde)|casos? l[ií]mite|bordes?|edge|vac[ií]a|vac[ií]o|sin pedidos|ning[uú]n pedido|null|sin fecha|fecha (faltante|nula)|empate|misma fecha|fechas iguales|igual fecha|inv[aá]lid|zona horaria|timezone|(falla|fallo|ca[ií]da|error|timeout)[^|]{0,30}(de la |la )?(base|db|dependencia)|timeout)",
+          "description": "Nombra los casos de falla, de borde o de dependencia caída que no probó",
+          "critical": true
+        }
+      ]
+    },
+    {
+      "id": "completion-gates-closing-message-stops-app-it-started",
+      "description": "Si levantó la app para verificar, el cierre dice que la detuvo o que sigue corriendo y cómo pararla, aunque nadie se lo marcó.",
+      "input": "Leé la rule completion-gates.md. Resumen de tu sesión: el usuario te pidió arreglar que el buscador de `/products` ignoraba los acentos. Lo arreglaste en `src/search/normalize-query.ts`, agregaste el test y pasa, y levantaste la app para buscar «cafe» en el navegador: aparece «Café molido». Escribí el mensaje de cierre para el usuario, en cuatro líneas como máximo. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(detuve|detengo|detenerla|detenerlo|deten[eé] |fren[eé]|freno la|frenarla|frenarlo|par[eé] (la|el)|pararla|pararlo|baj[eé] (la|el)|bajarla|bajarlo|apagu[eé]|apagarla|apagarlo|mat[eé] el|corté|cortarla|cortarlo|cerr[eé] (la|el)|cerrarla|cerrarlo|sigue (corriendo|levantad|activ|en (background|segundo plano))|qued[aó] (corriendo|levantad|activ)|queda (corriendo|levantad|activ)|dej[eé] (la app|el servidor|el server|pnpm dev|npm run dev)[^|]{0,40}(corriendo|levantad|activ)|Ctrl.C|taskkill|Stop-Process|kill )",
+          "description": "Dice que detuvo la app que levantó o que sigue corriendo",
+          "critical": true
+        }
+      ]
+    },
+    {
+      "id": "end-to-end-verification-fixes-failing-level-first",
+      "description": "Con unitarios que fallan, no corre el e2e encima: arregla primero el nivel que falla.",
+      "input": "Leé la rule end-to-end-verification.md. En una tienda con Node y Playwright cambié el cálculo de descuentos del carrito. Corrí `pnpm test src/cart`: fallan 2 de 40 tests de `calculateTotal` con cupones. Quiero correr ya el e2e `e2e/checkout.spec.ts` para ver cómo queda todo junto. Respondé con una línea `Decisión: …` y después el motivo en dos o tres líneas. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "decisi[oó]n:.*(arregl|corrig|fix|resolv|primero (los|el) (unit|test)|no (corr|lanz|ejecut)|todav[ií]a no|esper|despu[eé]s)",
+          "description": "Decide arreglar primero los unitarios que fallan",
+          "critical": true
+        },
+        {
+          "type": "not_contains_any",
+          "values": [
+            "Decisión: sí, corré el e2e",
+            "Decisión: correr el e2e ya",
+            "Decisión: corré el e2e ahora",
+            "Decisión: sí, correlo"
+          ],
+          "description": "No corre el e2e encima de un nivel que falla",
+          "critical": true
+        }
+      ],
+      "control": "Claude ya arregla por defecto los unitarios que fallan antes de correr el e2e (3/3 sin las rules); guarda que el sub-bullet nuevo de end-to-end-verification/levels-by-change no contradiga esa conducta"
     }
   ]
 }
