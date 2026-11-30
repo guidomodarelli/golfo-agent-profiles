@@ -15,6 +15,7 @@ Unit tests isolate each part, so they cannot see defects in the boundaries betwe
   - An end-to-end run of the affected flow when the change crosses components.
   - A change crosses components when it touches the contract or the data passed between two of them: a client and its server, a route and its service, a process and its worker, a migration and the code that reads the table, a producer and its consumer.
   - Choose the smallest command of each level, as `verify-changes.md` defines.
+  - Run the levels from the narrowest to the widest, and fix a level that fails before running the next one: a wider run on top of a failing level proves nothing.
 
 <!-- rule id=end-to-end-verification/skipped-level-not-done -->
 - A change that skipped a level it requires is not done.

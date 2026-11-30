@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "name": "golfo",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "minEngine": "0.158.0",
   "changes": [
+    {
+      "version": "1.14.0",
+      "summary": "Profile software-development: rule nueva completion-gates.md, para que el agente no declare terminada una tarea antes de tiempo: no refactoriza de paso ni optimiza hasta que lo central pasa su verificación (primero corrección funcional, después rendimiento, después estilo); revisa el estado que deja el flujo (filas, archivos, mails enviados, migración completa) y no solo la respuesta o el exit code; libera los procesos, contenedores, archivos y datos que levantó para verificar, o dice cuáles deja y cómo pararlos; y verifica buscando lo que falla (input vacío o inválido, configuración que falta, dependencia que falla) y no solo el caso que construyó. end-to-end-verification.md: los niveles se corren del más chico al más amplio y uno que falla se arregla antes de correr el siguiente."
+    },
     {
       "version": "1.13.0",
       "summary": "Dos rules nuevas de observabilidad (lección 11 de learn-harness-engineering). runtime-observability.md, en software-development: el AGENTS.md dice cómo arrancar la app, qué señal indica que está lista y dónde va su salida; el agente espera esa señal y no un sleep, corre el flujo antes de cambiarlo, lee la salida de cada proceso al verificar (un error o warning inesperado es una verificación fallida), lee la señal y nombra la causa antes de reintentar, los servicios nuevos registran su ciclo de vida y el tracing se sigue solo si el proyecto ya lo usa. task-contract.md, en base: antes de una tarea no trivial, un contrato corto (alcance, verificación, exclusiones); antes de terminar, cada verificación se califica con evidencia; el trabajo se evalúa por dimensiones (o con la rúbrica del AGENTS.md), un rechazo nombra defecto, lugar y evidencia, y el estado de una tarea que sigue en otra sesión queda en la issue, el PR o el archivo que nombre el AGENTS.md."
