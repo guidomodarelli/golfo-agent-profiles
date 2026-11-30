@@ -4,7 +4,8 @@
 1. The catalog: agent-ready-pack.json with its version, its base and its profiles.
 2. The skills and the rules: each SKILL.md follows the Agent Skills specification, and each rule declares
    the trigger that Antigravity needs to load it.
-3. The version: a change to the content bumps the version and declares it in ``changes`` (with --base).
+3. The version: a change to the content bumps the version and declares it in ``changes``, and each rule the
+   branch adds or changes has an eval case that is not a control case (with --base).
 4. The engine: with the agent-ready-setup skill of golfo-agent-ready (--engine), every profile applies in an
    empty repository that takes its content from this commit through ``sources.golfo``.
 5. The rules: ``agent-ready rules lint --path`` of the engine finds no error in the atomic rules of the pack.
@@ -49,6 +50,9 @@ RULES_DIRECTORY_NAME = "rules"
 RULE_TRIGGERS = ("always_on", "model_decision", "glob", "manual")
 TRIGGER_GLOB = "glob"
 TRIGGER_MODEL_DECISION = "model_decision"
+# A case marked control passes without the rules on purpose, so it cannot show that a rule is needed.
+CONTROL_CASE_FIELD = "control"
+RULE_TOP_DIRECTORIES = ("base/", "stacks/", "profiles/")
 SEMVER_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 # The repository the consumers declare; the check reaches this checkout at that URL.
 PACK_URL = "https://github.com/guidomodarelli/golfo-agent-profiles"
@@ -248,6 +252,52 @@ def version_problems(changed_paths, base_catalog, catalog):
     return problems
 
 
+def rule_eval_config_path(pack_dir, rule_path):
+    """The eval-config.json next to the rules/ directory of a rule: ``<dir>/rules/x.md`` → ``<dir>/evals/eval-config.json``."""
+    parts = rule_path.split("/")
+    rules_index = len(parts) - 1 - parts[::-1].index(RULES_DIRECTORY_NAME)
+    return os.path.join(pack_dir, *parts[:rules_index], EVAL_CONFIG_RELATIVE_PATH)
+
+
+def case_names_rule(case, rule_file_name):
+    """Whether an eval case is about a rule: its input names the rule file or its id starts with the rule's name."""
+    stem = rule_file_name[:-len(".md")]
+    return rule_file_name in str(case.get("input", "")) or str(case.get("id", "")).startswith(stem + "-")
+
+
+def rule_eval_problems(pack_dir, changed_paths):
+    """Each rule the branch adds or changes has an eval case about it that is not a control case.
+
+    The pack's AGENTS.md asks for a case that fails without the rules; a control case passes without them on
+    purpose, so a rule with only control cases (or none) shows nothing about whether it is needed.
+    """
+    problems = []
+    for path in sorted(set(changed_paths)):
+        parts = path.split("/")
+        is_rule = path.endswith(".md") and RULES_DIRECTORY_NAME in parts[:-1] and EVALS_DIRECTORY_NAME not in parts \
+            and path.startswith(RULE_TOP_DIRECTORIES)
+        if not is_rule or not os.path.isfile(os.path.join(pack_dir, path)):
+            continue
+        rule_file_name = parts[-1]
+        config_path = rule_eval_config_path(pack_dir, path)
+        config_relative = os.path.relpath(config_path, pack_dir).replace(os.sep, "/")
+        try:
+            with open(config_path, encoding="utf-8") as file_handle:
+                cases = json.load(file_handle).get("test_cases", [])
+        except (OSError, ValueError) as read_error:
+            problems.append(f"{path}: changed, but {config_relative} could not be read ({read_error}); "
+                            "add a case there that names the rule and fails without it")
+            continue
+        about_rule = [case for case in cases if isinstance(case, dict) and case_names_rule(case, rule_file_name)]
+        discriminating = [case for case in about_rule if not case.get(CONTROL_CASE_FIELD)]
+        if discriminating:
+            continue
+        found = f"only control cases ({', '.join(case.get('id', '?') for case in about_rule)})" if about_rule else "no case"
+        problems.append(f"{path}: changed, but {config_relative} has {found} about it; add a case whose input names "
+                        f"{rule_file_name} and that fails without the rules (run-evals --baseline), not marked control")
+    return problems
+
+
 def changed_since(pack_dir, base_ref):
     """The paths this branch changed against ``base_ref`` and the catalog of the base, or None without one."""
     merge_base = run_git(pack_dir, ["merge-base", base_ref, "HEAD"]).strip()
@@ -402,7 +452,7 @@ def main(argv=None, console=None):
         console.step(3, total, "Version")
         if arguments.base:
             changed, base_catalog = changed_since(arguments.pack, arguments.base)
-            found = version_problems(changed, base_catalog, catalog)
+            found = version_problems(changed, base_catalog, catalog) + rule_eval_problems(arguments.pack, changed)
             report(console, found)
             problems += found
         else:

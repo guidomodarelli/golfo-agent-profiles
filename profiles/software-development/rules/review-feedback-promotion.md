@@ -4,7 +4,7 @@ trigger: always_on
 
 # Review Feedback Promotion
 
-A review finding fixed once can come back in the next change. Every new kind of error a review finds becomes an automated check, so the harness catches it without a reviewer the next time.
+A review finding fixed once can come back in the next change. Every new kind of error a review finds becomes an automated check, so the harness catches it without a reviewer the next time. This file is the code form of `findings-become-checks.md`, which covers any finding in any artifact: here, which check fits code and where to record it.
 
 ## Promote new kinds of errors
 
@@ -15,14 +15,15 @@ A review finding fixed once can come back in the next change. Every new kind of 
   - Except: a finding closed without changes (an unrealistic edge case, a pre-existing defect left out of scope, a non-blocking nit) gets no check.
 
 <!-- rule id=review-feedback-promotion/cheapest-check-that-fails -->
-- Choose the cheapest check that fails on the error, in this order: a lint rule, a regression test at the layer where the error shows (unit, integration or end-to-end), a pre-push or CI check.
+- Choose the check by the kind of error, as `findings-become-checks.md#prefer-empirical-check` asks.
+  - In code, the regression test goes at the layer where the error shows: unit, integration or end-to-end.
   - An error that crosses components (an interface, state passed between layers, a resource lifetime, the real environment) needs an integration or end-to-end check: a unit test with mocks cannot see it.
   - When the error depends on the shape of the input and the project already uses a property-based testing library, a property over generated inputs covers the whole kind of error; check that the generated cases are not mostly trivial (empty or one-element inputs).
   - When you add or change a lint rule, follow `lint-gate.md`.
   - A test follows `testing-scope.md`: a check that only reads committed files to match their text runs as a lint rule or a pre-push or CI script, not as a test file, unless the project's `AGENTS.md` requires that test.
 
 <!-- rule id=review-feedback-promotion/prove-check-fails -->
-- Prove the check fails without the fix before relying on it: run it against the code before the fix, or against a deliberately broken copy, and confirm it reports.
+- Prove the check fails without the fix before relying on it, as `findings-become-checks.md#prove-check-fails` asks.
 
 <!-- rule id=review-feedback-promotion/existing-check-name-it -->
 - When an existing check already covers the kind of error, do not add another: name that check when closing the finding.
@@ -32,7 +33,7 @@ A review finding fixed once can come back in the next change. Every new kind of 
 - When a kind of error cannot be checked automatically (a judgment of design, naming or wording), record it as a project rule under `.agents/rules/` instead, and say why no check applies.
 
 <!-- rule id=review-feedback-promotion/check-message-actionable -->
-- Make the failure message of a new check say what is wrong and where (file and line), why it is a problem, and how to fix it (the module, API or pattern to use instead).
+- Make the failure message of a new check actionable, as `findings-become-checks.md#check-message-actionable` asks, and also say why it is a problem and which module, API or pattern to use instead.
   - The agent reads that message and fixes the code from it, without a reviewer.
 
 ## Record promoted findings
