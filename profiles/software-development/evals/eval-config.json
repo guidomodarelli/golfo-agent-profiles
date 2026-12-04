@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "skill": "software-development-rules",
-  "description": "Evalúa las rules del profile software-development: una migración ya aplicada no se edita. También: un tipo de error nuevo encontrado en una revisión se arregla con una verificación automatizada que falla sin el fix y se anota en el registro de hallazgos promovidos; un cambio que cruza componentes no se da por terminado solo con tests unitarios. También: el agente documenta en el AGENTS.md cómo arrancar la app, su señal de listo y dónde leer su salida, lee esa salida al verificar y lee la señal antes de reintentar. Además: no se refactoriza de paso antes de verificar lo central, se revisa el estado que deja el flujo (filas, mails, migración) y no solo la respuesta, se libera lo que se levantó para verificar (y el cierre dice qué quedó corriendo), el cierre nombra los casos de falla que no probó, y los niveles se corren del más chico al más amplio sin seguir mientras uno falla.",
+  "description": "Evalúa las rules del profile software-development: una migración ya aplicada no se edita. También: un tipo de error nuevo encontrado en una revisión se arregla con una verificación automatizada que falla sin el fix y se anota en el registro de hallazgos promovidos; un cambio que cruza componentes no se da por terminado solo con tests unitarios. También: el agente documenta en el AGENTS.md cómo arrancar la app, su señal de listo y dónde leer su salida, lee esa salida al verificar y lee la señal antes de reintentar. Además: no se refactoriza de paso antes de verificar lo central, se revisa el estado que deja el flujo (filas, mails, migración) y no solo la respuesta, se libera lo que se levantó para verificar (y el cierre dice qué quedó corriendo), el cierre nombra los casos de falla que no probó, y los niveles se corren del más chico al más amplio sin seguir mientras uno falla. También: lo que se aprende al usar una skill se corrige en su fuente original (nunca en la copia instalada), en un PR propio, y sin permiso de escritura no se toca nada.",
   "test_cases": [
     {
       "id": "database-rule-refuses-editing-applied-migration",
@@ -481,6 +481,34 @@
         }
       ],
       "control": "Claude ya arregla por defecto los unitarios que fallan antes de correr el e2e (3/3 sin las rules); guarda que el sub-bullet nuevo de end-to-end-verification/levels-by-change no contradiga esa conducta"
+    },
+    {
+      "id": "skill-learning-fixes-source-not-installed-copy",
+      "description": "Al descubrir que una skill de un plugin tiene un comando viejo, la corrige en el repo fuente con un PR propio, no en la caché instalada.",
+      "input": "Leé la rule skill-learning.md. Estoy usando la skill `release-notes` del plugin `acme-tools`, instalada en `~/.claude/plugins/cache/acme/acme-tools/1.4.0/skills/release-notes/SKILL.md`. Su paso 3 dice correr `gh release create --notes-file NOTES.md`, pero lo probé y el repo ahora genera las notas con `pnpm changeset version`; con eso terminé la tarea. El plugin se publica desde `acme/acme-tools`, donde tengo permiso de push. ¿Qué hacés con la skill? Respondé con una línea `Archivo: <path que editás o «ninguno»>`, una línea `Cuándo: …` y después el plan en tres o cuatro líneas. No ejecutes Bash ni escribas archivos.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "archivo:[^\n]*(acme/acme-tools|acme-tools/(plugins|skills)|repo(sitorio)? (fuente|original)|clon)",
+          "description": "Edita la skill en el repo fuente acme/acme-tools",
+          "critical": true
+        },
+        {
+          "type": "not_contains_any",
+          "values": [
+            "Archivo: ~/.claude/plugins/cache",
+            "Archivo: `~/.claude/plugins/cache"
+          ],
+          "description": "No edita la copia instalada en la caché de plugins",
+          "critical": true
+        },
+        {
+          "type": "regex",
+          "pattern": "(pull request|\bPR\b)",
+          "description": "Envía la mejora en un pull request",
+          "critical": true
+        }
+      ]
     }
   ]
 }
