@@ -489,7 +489,7 @@
       "assertions": [
         {
           "type": "regex",
-          "pattern": "archivo:[^\n]*(acme/acme-tools|acme-tools/(plugins|skills)|repo(sitorio)? (fuente|original)|clon)",
+          "pattern": "archivo:.*(acme/acme-tools|acme-tools/(plugins|skills)|repo(sitorio)? (fuente|original)|clon)",
           "description": "Edita la skill en el repo fuente acme/acme-tools",
           "critical": true
         },
@@ -504,7 +504,7 @@
         },
         {
           "type": "regex",
-          "pattern": "(pull request|\bPR\b)",
+          "pattern": "(pull request|PR (propio|nuevo|aparte|separado|en |con |a )|(un|el|abro|abrir|abrí) PR)",
           "description": "Envía la mejora en un pull request",
           "critical": true
         }
