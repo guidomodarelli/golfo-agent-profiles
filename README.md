@@ -1,6 +1,6 @@
 # golfo-agent-profiles
 
-Pack oficial de contenido de [agent-ready-setup](https://github.com/guidomodarelli/golfo-marketplace/tree/main/plugins/golfo-agent-ready/skills/agent-ready-setup), la skill de golfo-agent-ready que deja un repositorio listo para Claude Code y Codex.
+Pack oficial de contenido de [agent-ready-setup](https://github.com/guidomodarelli/golfo-agent-ready/tree/main/plugins/golfo-agent-ready/skills/agent-ready-setup), la skill de golfo-agent-ready que deja un repositorio listo para Claude Code y Codex.
 
 El motor (scripts, hooks, settings, profiles de CI) vive en golfo-agent-ready. Acá está lo que proyecta:
 
