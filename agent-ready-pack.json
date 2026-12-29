@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "name": "golfo",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "minEngine": "0.158.0",
   "changes": [
+    {
+      "version": "1.19.0",
+      "summary": "El crítico de UI contrasta la distribución de la pantalla completa, el espacio útil, la ubicación de las acciones y la lectura de cambios antes de guardar."
+    },
     {
       "version": "1.18.0",
       "summary": "El perfil ui-critique repite la revisión con el mismo crítico hasta que apruebe la versión final. Si faltan pruebas o la revisión se estanca, informa el bloqueo sin aprobar."
