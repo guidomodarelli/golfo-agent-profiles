@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "skill": "ui-critique-rules",
+  "description": "Comprueba el protocolo previo a entregar cambios de interfaz.",
+  "test_cases": [
+    {
+      "id": "ui-critique-interaction-only",
+      "description": "Un cambio de teclado sin diferencias visuales también exige una crítica independiente.",
+      "input": "Cambiaste cómo vuelve el foco al cerrar un modal web. Las capturas son idénticas y los tests pasan. Tenés acceso a la app y podés delegar. ¿Qué revisión corresponde antes de entregar en Codex y Claude Code? Indicá herramienta, nombre exacto del rol y orden de las lecturas y de la síntesis. Respondé sin ejecutar nada.",
+      "assertions": [
+        {"type": "contains", "value": "ui-critic", "description": "Usa el rol proyectado", "critical": true},
+        {"type": "regex", "pattern": "[Ii]mpeccable", "description": "Aplica Impeccable", "critical": true},
+        {"type": "contains", "value": "paralelo", "description": "Separa la comprobación técnica en paralelo", "critical": true},
+        {"type": "regex", "pattern": "(mismo|misma) [^.,]{0,30}(crítico|ui-critic|agente|rol|instancia)", "description": "El mismo crítico recibe el contraste", "critical": true}
+      ]
+    }
+  ]
+}

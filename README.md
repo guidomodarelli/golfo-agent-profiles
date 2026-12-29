@@ -38,6 +38,15 @@ no declara nada lo usa siguiendo `main`. Para fijarlo a una versión, en `.agent
 | `profiles/<nombre>/` | Capabilities, con `agents-skeleton.md` en `software-development` |
 | `scripts/`, `tests/` | Chequeos del pack y su release |
 
+## Crítica de interfaz
+
+Para activar la revisión previa a cada entrega de UI, sumá `ui-critique` a los profiles del proyecto.
+El [rol de solo lectura](profiles/ui-critique/agents/ui-critic.md) se llama `ui-critic` en ambos clientes.
+La [regla de activación](profiles/ui-critique/rules/ui-critique.md) indica cómo instalar y verificar la skill
+Impeccable por cliente fuera del repositorio. Claude Code restringe las herramientas del crítico a lectura
+y búsqueda. Codex desactiva su shell y conserva los permisos de la sesión, así que la instrucción de solo
+lectura también figura en el rol.
+
 ## Subagente o skill
 
 Un rol (abogado, contador, ventas) o una forma de trabajar es un profile con rules y skills. Un subagente
