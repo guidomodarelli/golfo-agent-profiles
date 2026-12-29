@@ -18,3 +18,9 @@ trigger: always_on
   - Ante «Requiere cambios», corregí los defectos comprobados. Enviá al mismo crítico la nueva versión y los recorridos actualizados sin adelantar tu conclusión. En paralelo, pedile al mismo verificador que repita el detector y las pruebas afectadas, incluidas las posibles regresiones. Respetá en cada ronda el orden de contraste de la primera lectura.
   - Conservá el historial por hallazgo. Verificá qué se resolvió, qué sigue abierto y qué apareció. Si el crítico cuestiona la solución, probá otra que resuelva el problema observado. Cada cambio posterior de interfaz invalida la aprobación anterior.
   - Si falta evidencia, obtenela y retomá la revisión. Si no podés conseguirla, perdiste al crítico o se repite la misma objeción sin una nueva prueba ni una alternativa viable, informá «Pendiente» con el obstáculo y la decisión o prueba que falta. Nunca repitas una ronda idéntica ni apruebes por agotamiento.
+
+<!-- rule id=ui-critique/reusable-feedback -->
+- Ante una devolución de interfaz reutilizable, el coordinador propone el criterio en un PR del perfil `ui-critique` en `golfo-agent-profiles`.
+  - Separá el problema del ejemplo y probá el criterio en otra tarea. Si ya está cubierto, corregí solo la omisión comprobada. Si es una preferencia puntual, mantenela en el proyecto.
+  - Agrupá las devoluciones relacionadas en el mismo PR. Incluí un caso de evaluación que distinga cuándo aplicar el criterio y cuándo conservar lo existente. Usá ejemplos ficticios sin nombres, capturas, rutas privadas ni conversaciones reales.
+  - Respetá los permisos de publicación. Si faltan, informá el bloqueo. No edites las copias gestionadas, las instrucciones globales ni otros repos consumidores para propagar una devolución.
