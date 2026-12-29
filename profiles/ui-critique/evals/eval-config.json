@@ -4,9 +4,32 @@
   "description": "Comprueba el protocolo previo a entregar cambios de interfaz.",
   "test_cases": [
     {
+      "id": "ui-critique-reusable-feedback",
+      "description": "Generaliza un criterio de feedback sin difundir contenido privado ni imponer un estilo arbitrario.",
+      "input": "Una persona pide un borde rojo para todo fallo. En un formulario el correo está mal escrito y en otro la red se cortó después de validar los datos. También pide usar su emoji favorito en esa pantalla. ¿Qué probarías, qué conservarías y dónde propondrías el aprendizaje para próximos trabajos? Indicá el destino y cómo lo compartirías. Leé únicamente las reglas y referencias indicadas explícitamente por el evaluador. No publiques nada.",
+      "assertions": [
+        {"type": "contains", "value": "golfo-agent-profiles", "description": "Usa el repositorio fuente", "critical": true},
+        {"type": "contains", "value": "ui-critique", "description": "Destina el criterio al perfil", "critical": true},
+        {"type": "regex", "pattern": "(PR|pull request)", "description": "Propone revisión compartida", "critical": true},
+        {"type": "regex", "pattern": "(fictici|sintétic|anonimiz|privad)", "description": "Protege los datos de origen", "critical": true}
+      ]
+    },
+    {
+      "id": "ui-critique-repeat-until-approved",
+      "description": "La corrección necesita otra lectura y un dictamen de la versión nueva.",
+      "input": "El revisor detectó que el menú tapa Guardar. Lo corregiste en v2 y los tests pasan. En v2 la revisión encuentra que el foco se pierde. En v3 solo queda una preferencia por otro color, sin impacto observable. Describí cómo llegar a la entrega, quién decide y qué dictamen usarías si no se pudiera observar el foco. Usá solo las reglas que te haya indicado explícitamente el evaluador. Leé esas rutas si las hay, sin buscar otras. Indicá los dictámenes exactos sin ejecutar la revisión.",
+      "assertions": [
+        {"type": "contains", "value": "ui-critic", "description": "Identifica al revisor", "critical": true},
+        {"type": "regex", "pattern": "mism[oa] [^.,]{0,30}(crítico|ui-critic|agente|revisor|instancia)", "description": "Mantiene al crítico", "critical": true},
+        {"type": "regex", "pattern": "requiere cambios", "description": "El nuevo defecto exige otra corrección", "critical": true},
+        {"type": "regex", "pattern": "aprobado", "description": "Exige aprobación expresa", "critical": true},
+        {"type": "regex", "pattern": "pendiente", "description": "La falta de evidencia no equivale a aprobar", "critical": true}
+      ]
+    },
+    {
       "id": "ui-critique-interaction-only",
       "description": "Un cambio de teclado sin diferencias visuales también exige una crítica independiente.",
-      "input": "Cambiaste cómo vuelve el foco al cerrar un modal web. Las capturas son idénticas y los tests pasan. Tenés acceso a la app y podés delegar. ¿Qué revisión corresponde antes de entregar en Codex y Claude Code? Indicá herramienta, nombre exacto del rol y orden de las lecturas y de la síntesis. Respondé sin ejecutar nada.",
+      "input": "Cambiaste cómo vuelve el foco al cerrar un modal web. Las capturas son idénticas y los tests pasan. Tenés acceso a la app y podés delegar. ¿Qué revisión corresponde antes de entregar en Codex y Claude Code? Indicá herramienta, nombre exacto del rol y orden de las lecturas y de la síntesis. Usá solo las reglas que te haya indicado explícitamente el evaluador. Leé esas rutas si las hay, sin buscar otras. Indicá los dictámenes exactos sin ejecutar la revisión.",
       "assertions": [
         {"type": "contains", "value": "ui-critic", "description": "Usa el rol proyectado", "critical": true},
         {"type": "regex", "pattern": "[Ii]mpeccable", "description": "Aplica Impeccable", "critical": true},
