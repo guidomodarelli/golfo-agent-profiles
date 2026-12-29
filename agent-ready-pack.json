@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "name": "golfo",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "minEngine": "0.158.0",
   "changes": [
+    {
+      "version": "1.17.0",
+      "summary": "La capability opcional ui-critique agrega el crítico de interfaz ui-critic de solo lectura y una revisión con Impeccable antes de entregar cambios visuales o de interacción en Claude Code y Codex."
+    },
     {
       "version": "1.16.0",
       "summary": "Profile software-development: rule nueva skill-learning.md. Cuando el agente verifica que una skill que usa está mal o incompleta, lo anota en la lista de tareas en el momento y al terminar la corrige en su fuente original (el repo que la publica, nunca la copia instalada por el plugin manager, el provider o agent-ready-setup), arreglando la instrucción donde falló en vez de sumar una sección de aprendizajes. Cada mejora va en un PR propio, que se abre solo si las reglas o el pedido del usuario lo permiten; sin permiso de escritura en la fuente no se toca nada y la mejora queda en el reporte."
@@ -262,6 +266,11 @@
       "kind": "capability",
       "description": "Rules and a design skill for business flows on web and native clients.",
       "assets": "profiles/business-flows"
+    },
+    "ui-critique": {
+      "kind": "capability",
+      "description": "Crítica independiente de usabilidad, estilo y diseño con Impeccable ante cada cambio de interfaz.",
+      "assets": "profiles/ui-critique"
     },
     "orchestration": {
       "kind": "capability",
