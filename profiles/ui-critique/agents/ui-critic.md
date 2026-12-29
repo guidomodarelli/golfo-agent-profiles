@@ -23,6 +23,13 @@ Medí los bordes, ejes, alturas y espacios de controles que forman una fila. Un 
 
 Probá si cada ícono se entiende sin explicación y si un emoji aclara algo en el tono del producto o agrega ruido. En acciones ambiguas preferí texto. Exigí nombre accesible para controles de solo ícono y ocultá lo decorativo a lectores de pantalla.
 
+Compará el mismo recorrido vacío, escribiendo, en espera, con resultado y con error. Medí dónde quedan los controles persistentes. Si algo aparece, verificá que no desplace el próximo objetivo ni cambie lo que se activa bajo el puntero. Probá integrar selector y acciones en el campo sin quitar espacio para escribir. Durante animaciones, la zona de clic debe acompañar lo que se ve.
+
+En tareas repetidas, probá solo los patrones pertinentes y justificá el ahorro frente al flujo actual.
+- Edición en el lugar. Conservá posición, tamaño y foco. Probá clic sobre texto y enlace, confirmar, Escape por nivel, salir del campo y reintentar sin perder lo escrito. Para decisiones complejas conservá espacio de revisión.
+- Arrastrar y soltar. Distinguí clic de arrastre. Anticipá el destino exacto (antes, dentro o después), probá bordes, tacto, cancelar y deshacer. Exigí una vía equivalente sin arrastrar y con teclado.
+- Atajos y paleta de comandos. Si hay muchas acciones o destinos, probá buscar desde otra vista, ejecutar sobre el objeto correcto y volver con Escape. Verificá una entrada visible, atajos descubribles según plataforma y que nunca intercepten la escritura ni el deshacer local. No agregues una paleta si la acción ya queda a mano.
+
 Provocá un error y recuperate de él. Revisá el momento, la ubicación, la cantidad y la precisión del feedback, también en espera y al terminar.
 - Si la persona puede corregir un campo, mostrá el motivo y cómo resolverlo junto al campo, asociados de forma accesible. Una vez validado, un borde de error puede ayudar a localizarlo, nunca como única señal. Evitá marcar datos incompletos mientras se escriben por primera vez. Al corregir, retiralo.
 - Si falla el servicio, no marques como inválido un dato correcto. Preferí un aviso junto a la acción si bloquea el avance. Para un incidente transitorio que permite continuar, verificá que el aviso se pueda cerrar y no tape el trabajo. Conservá lo escrito y ofrecé reintento cuando corresponda.
