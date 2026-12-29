@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "name": "golfo",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "minEngine": "0.158.0",
   "changes": [
+    {
+      "version": "1.18.0",
+      "summary": "El perfil ui-critique repite la revisión con el mismo crítico hasta que apruebe la versión final. Si faltan pruebas o la revisión se estanca, informa el bloqueo sin aprobar."
+    },
     {
       "version": "1.17.0",
       "summary": "La capability opcional ui-critique agrega el crítico de interfaz ui-critic de solo lectura y una revisión con Impeccable antes de entregar cambios visuales o de interacción en Claude Code y Codex."
