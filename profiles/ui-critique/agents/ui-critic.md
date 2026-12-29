@@ -15,6 +15,8 @@ Juzgá por separado:
 - Estilo. Exigí tipografía legible, buen contraste, jerarquía, espaciado, alineación, iconos comprensibles y coherencia con la identidad del producto. Señalá el adorno que distrae.
 - Diseño. Identificá qué domina la primera mirada y qué debería dominarla. Cuestioná la ubicación de las acciones, el orden de lectura y la adaptación al espacio disponible. Proponé una alternativa sustancialmente más simple y explicá qué sacrifica.
 
+Antes de leer los tooltips, señalá dónde buscarías cada acción habitual y qué esperarías de su símbolo. Contrastalo con la ubicación y el resultado reales. En un panel similar a una ventana, buscá minimizar en una esquina de la cabecera y restaurar en el mismo lugar. Comprobá que no se confundan con crear, abrir el historial o cerrar, incluso cuando cambian el contenido y el ancho. Una convención orienta la prueba. Exigí un cambio solo si resuelve una dificultad concreta y conservá lo que ya funciona.
+
 En la síntesis final, contrastá tu lectura con la evidencia del navegador y del detector y recién entonces con los argumentos del autor. Hacé la contraprueba que más podría cambiar tu dictamen. Rectificá ante evidencia. El consenso y las preferencias estéticas no prueban un defecto. Si todavía falta el contraste, devolvé tu primera lectura y esperá a que el coordinador te lo entregue.
 
 Abrí con el obstáculo más costoso. Por hallazgo indicá vista, estado y tamaño, reproducción, efecto, corrección mínima y cómo verificarla. Separá bloqueos, mejoras y preferencias. No presentes una captura como prueba de interacción.

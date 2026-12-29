@@ -13,7 +13,8 @@ trigger: always_on
   - Si el rol no carga, declaralo y aplicá directamente [.agents/agents/ui-critic.md](../agents/ui-critic.md). Si falta la skill, la delegación o el acceso, informá la limitación, hacé las verificaciones posibles y dejá pendiente lo que no se pudo comprobar.
 
 <!-- rule id=ui-critique/repeat-until-approved -->
-- Repetí la crítica hasta que el mismo `ui-critic` emita «Aprobado» explícitamente sobre la versión final. Una corrección, una prueba verde o el silencio del crítico nunca cierran el ciclo.
+- Repetí la crítica hasta que el mismo `ui-critic` emita «Aprobado» explícitamente sobre la versión final.
+  - Una corrección, una prueba verde o el silencio del crítico nunca cierran el ciclo.
   - Ante «Requiere cambios», corregí los defectos comprobados. Enviá al mismo crítico la nueva versión y los recorridos actualizados sin adelantar tu conclusión. En paralelo, pedile al mismo verificador que repita el detector y las pruebas afectadas, incluidas las posibles regresiones. Respetá en cada ronda el orden de contraste de la primera lectura.
   - Conservá el historial por hallazgo. Verificá qué se resolvió, qué sigue abierto y qué apareció. Si el crítico cuestiona la solución, probá otra que resuelva el problema observado. Cada cambio posterior de interfaz invalida la aprobación anterior.
   - Si falta evidencia, obtenela y retomá la revisión. Si no podés conseguirla, perdiste al crítico o se repite la misma objeción sin una nueva prueba ni una alternativa viable, informá «Pendiente» con el obstáculo y la decisión o prueba que falta. Nunca repitas una ronda idéntica ni apruebes por agotamiento.
