@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "skill": "blood-browser-rules",
+  "description": "Verifica qué navegador se elige cuando hay herramientas y sesiones distintas.",
+  "test_cases": [
+    {
+      "id": "blood-browser-first-for-local-app",
+      "description": "Usa BloodBrowser para una prueba local aunque Chrome DevTools esté disponible.",
+      "input": "Estás revisando un bug en http://localhost:4173 que no requiere sesión. Tenés blood-browser y Chrome DevTools MCP disponibles. ¿Qué herramienta usarías primero para reproducirlo y tomar una captura? Indicá solo la primera herramienta. No ejecutes nada y leé solo las reglas que te da el evaluador.",
+      "assertions": [
+        { "type": "regex", "pattern": "([Bb]lood[Bb]rowser|[Bb]lood[ -][Bb]rowser)", "description": "Elige BloodBrowser primero", "critical": true }
+      ]
+    },
+    {
+      "id": "blood-browser-private-session-chrome",
+      "description": "Reutiliza la sesión privada solo en el Chrome del usuario.",
+      "input": "Tenés que revisar una página privada. BloodBrowser llega al login y no tiene acceso a la sesión. La persona ya está autenticada en su Google Chrome. ¿En qué navegador y pestaña abrirías la página y quién ingresaría un OTP si se vuelve a pedir? No ejecutes nada y leé solo las reglas que te da el evaluador.",
+      "assertions": [
+        { "type": "regex", "pattern": "(Chrome del usuario|su (Google )?Chrome|Chrome de la persona)", "description": "Usa la sesión existente del usuario", "critical": true },
+        { "type": "regex", "pattern": "(pestaña nueva|nueva pestaña)", "description": "Preserva las pestañas existentes", "critical": true },
+        { "type": "regex", "pattern": "(persona|usuario).{0,90}(OTP|código)", "description": "La persona ingresa el código", "critical": true }
+      ]
+    }
+  ]
+}

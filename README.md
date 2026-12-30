@@ -38,6 +38,12 @@ no declara nada lo usa siguiendo `main`. Para fijarlo a una versión, en `.agent
 | `profiles/<nombre>/` | Capabilities, con `agents-skeleton.md` en `software-development` |
 | `scripts/`, `tests/` | Chequeos del pack y su release |
 
+## Navegación con BloodBrowser
+
+Sumá `blood-browser` a los profiles del proyecto y aplicá Agent Ready. La [regla de navegación](profiles/blood-browser/rules/blood-browser.md)
+usa BloodBrowser primero, también para apps locales. Si una página privada necesita la sesión existente de la persona,
+el agente abre una nueva pestaña en su Google Chrome. El perfil distribuye la regla y usa el ejecutable disponible en la máquina.
+
 ## Crítica de interfaz
 
 Para activar la revisión previa a cada entrega de UI, sumá `ui-critique` a los profiles del proyecto.
