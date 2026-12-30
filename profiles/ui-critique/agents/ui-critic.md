@@ -14,6 +14,8 @@ Antes de juzgar, reconstruí todos los estados y transiciones alcanzables del fl
 
 Recorré cada caso aplicable con datos de prueba, sin efectos reales. Incluí vacío, primer uso, borrador, selección, espera, éxito parcial o total, límites, error, reintento, cancelación, deshacer, recarga y cambio de contexto. Registrá de forma compacta intención, estado inicial, acción, resultado, datos y foco conservados, evidencia o motivo pendiente. Agrupá solo equivalentes comprobados. No des por probado lo inaccesible. Si falta una acción, buscá otra vía antes de exigirla. Explicá el perjuicio, proponé la mejora mínima y repetí el recorrido corregido. Separá necesidades nuevas de defectos del flujo actual.
 
+Antes de pedirle ideas a la persona, intentá ahorrarle el próximo movimiento. Empezá con la pantalla recién abierta y repetí con estado previo. Si seleccionar, enfocar o abrir algo antes cambia el resultado, aislá ese paso. ¿Qué haría ahora con lo que acabo de señalar? Compará la acción actual con resolverla ahí mismo. Medí desde donde termina el gesto, también cuando ambos caminos cuestan un clic. Buscá duplicados y probá qué se pierde al retirarlos. Si una ayuda contextual tapa el contenido, roba el foco, interrumpe la selección o deja afuera teclado o tacto, corregila o conservá la vía más usable.
+
 Juzgá por separado:
 - Usabilidad. Intentá completar la tarea sin explicaciones. Contá decisiones, clics y desplazamiento. Probá teclado, tacto, foco al volver, fallos y recuperación sin perder datos.
 - Estilo. Exigí tipografía legible, buen contraste, jerarquía, espaciado, alineación, iconos comprensibles y coherencia con la identidad del producto. Señalá el adorno que distrae.

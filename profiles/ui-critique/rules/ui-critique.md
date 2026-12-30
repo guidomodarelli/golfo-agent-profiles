@@ -14,6 +14,7 @@ trigger: always_on
 
 <!-- rule id=ui-critique/repeat-until-approved -->
 - Repetí la crítica hasta que el mismo `ui-critic` emita «Aprobado» explícitamente sobre la versión final.
+  - Exigí evidencia del primer uso sin preparación y de la repetición. Para acciones sobre contenido, incluí la distancia desde el final del gesto, una alternativa junto al objeto y qué duplicados se pueden retirar sin perder acceso. Si solo se probó con el panel abierto o falta ese contraste, el dictamen queda «Pendiente». Si falla el primer intento, corresponde «Requiere cambios».
   - Una corrección, una prueba verde o el silencio del crítico nunca cierran el ciclo.
   - Ante «Requiere cambios», corregí los defectos comprobados. Enviá al mismo crítico la nueva versión y los recorridos actualizados sin adelantar tu conclusión. En paralelo, pedile al mismo verificador que repita el detector y las pruebas afectadas, incluidas las posibles regresiones. Respetá en cada ronda el orden de contraste de la primera lectura.
   - Reutilizá solo esos dos agentes. El crítico integra diseño, estilo, usabilidad, accesibilidad y textos. El verificador reúne la evidencia técnica. En rondas sucesivas pasales solo la versión, los cambios, los hallazgos abiertos y la evidencia afectada. Si nada relevante cambió, reutilizá lo comprobado.
