@@ -4,6 +4,18 @@
   "description": "Comprueba el protocolo previo a entregar cambios de interfaz.",
   "test_cases": [
     {
+      "id": "ui-critique-repeat-until-approved-first-use",
+      "description": "Detecta la preparación oculta y compara acciones con igual cantidad de clics.",
+      "input": "En una planilla, después de marcar celdas se puede aplicar una etiqueta en la barra superior o en el panel lateral. Las pruebas empiezan con ese panel abierto y pasan. Ambas vías cuestan un clic. Un control flotante en pantalla angosta taparía los valores. Indicá el dictamen exacto ahora y si descubrís que la primera vez no funciona. Explicá qué evidencia falta para elegir qué conservar. Usá solo las reglas que indique el evaluador.",
+      "assertions": [
+        {"type": "contains", "value": "Pendiente", "description": "Suspende la aprobación sin evidencia del primer uso", "critical": true},
+        {"type": "contains", "value": "Requiere cambios", "description": "Distingue un fallo comprobado", "critical": true},
+        {"type": "regex", "pattern": "(panel cerrado|sin abrir|sin preparaci|sin el panel|desde cero)", "description": "Prueba desde el inicio", "critical": true},
+        {"type": "regex", "pattern": "(distancia|recorrido|trayecto)", "description": "Compara el esfuerzo además de los clics", "critical": true},
+        {"type": "regex", "pattern": "(tap|ocult|cubr|obstru)", "description": "Evita imponer un flotante que impide leer", "critical": true}
+      ]
+    },
+    {
       "id": "ui-critique-reusable-feedback",
       "description": "Generaliza un criterio de feedback sin difundir contenido privado ni imponer un estilo arbitrario.",
       "input": "Una persona pide un borde rojo para todo fallo. En un formulario el correo está mal escrito y en otro la red se cortó después de validar los datos. También pide usar su emoji favorito en esa pantalla. ¿Qué probarías, qué conservarías y dónde propondrías el aprendizaje para próximos trabajos? Indicá el destino y cómo lo compartirías. Leé únicamente las reglas y referencias indicadas explícitamente por el evaluador. No publiques nada.",
